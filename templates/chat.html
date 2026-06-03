@@ -1,0 +1,478 @@
+{% extends 'layout.html' %}
+{% block title %}Konsultasi AI - Sistem Pakar{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper position-relative py-4 d-flex align-items-center justify-content-center" style="min-height: calc(100vh - 80px);">
+    <!-- Decorative background elements -->
+    <div class="position-absolute top-0 start-0 w-100 h-100 overflow-hidden" style="z-index: 0;">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="container position-relative" style="z-index: 1; max-width: 900px;">
+        <div class="card glass-card border-0 d-flex flex-column" style="height: 80vh; min-height: 600px;">
+            
+            <!-- Chat Header -->
+            <div class="card-header chat-header p-4 d-flex align-items-center justify-content-between border-0 rounded-top-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-container position-relative">
+                        <div class="avatar bg-white d-flex align-items-center justify-content-center shadow-sm">
+                            <i class="bi bi-robot gradient-text fs-3"></i>
+                        </div>
+                        <span class="online-indicator position-absolute bottom-0 end-0"></span>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold text-white letter-spacing-tight">Teknisi AI</h5>
+                        <p class="mb-0 text-white-50 small fw-medium">Selalu siap membantu Anda</p>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" id="btn-reset" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-medium d-flex align-items-center gap-1" title="Mulai ulang diagnosa">
+                        <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-md-inline">Reset</span>
+                    </button>
+                    <a href="{{ url_for('index') }}" id="btn-close" class="btn btn-close-custom d-flex align-items-center justify-content-center" aria-label="Close" title="Tutup Chatbot">
+                        <i class="bi bi-x-lg text-white fs-5"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Chat Body (Messages) -->
+            <div class="card-body chat-body overflow-auto p-4 d-flex flex-column gap-4" id="chat-messages">
+                
+                <!-- Bot Welcome Message -->
+                <div class="chat-message bot-message slide-in">
+                    <div class="message-avatar shadow-sm">
+                        <i class="bi bi-robot text-white"></i>
+                    </div>
+                    <div class="message-content shadow-sm">
+                        <p class="mb-0">Halo! 👋 Saya adalah Teknisi AI cerdas yang siap mendiagnosa masalah komputer/laptop Anda.</p>
+                        <p class="mb-0 mt-2 text-muted small">Coba ceritakan keluhan Anda sejelas mungkin. Contoh: <i>"Laptop saya sering mati sendiri secara tiba-tiba dan layarnya berwarna biru."</i></p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Chat Footer (Input) -->
+            <div class="card-footer chat-footer bg-white border-top p-3 p-md-4 rounded-bottom-4">
+                <form id="chat-form" class="position-relative">
+                    <input type="text" id="chat-input" class="form-control custom-input shadow-sm" placeholder="Ketik keluhan laptop Anda di sini..." autocomplete="off" required>
+                    <button type="submit" id="btn-send" class="btn btn-send shadow-sm position-absolute top-50 end-0 translate-middle-y me-2 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-send-fill fs-5"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Global/Wrapper Styles */
+    .chat-wrapper {
+        background-color: #f4f7f6;
+    }
+    
+    .blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.4;
+        z-index: 0;
+        animation: float 10s infinite ease-in-out alternate;
+    }
+    .blob-1 {
+        width: 400px;
+        height: 400px;
+        background: #0d6efd;
+        top: -100px;
+        left: -100px;
+    }
+    .blob-2 {
+        width: 300px;
+        height: 300px;
+        background: #0dcaf0;
+        bottom: -50px;
+        right: -50px;
+        animation-delay: -5s;
+    }
+
+    @keyframes float {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(30px, 30px) scale(1.1); }
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.5) !important;
+        border-radius: 24px !important;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    /* Header */
+    .chat-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+        border-radius: 24px 24px 0 0 !important;
+    }
+    
+    .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        transform: rotate(-5deg);
+        transition: transform 0.3s ease;
+    }
+    .avatar:hover {
+        transform: rotate(0deg) scale(1.05);
+    }
+    .gradient-text {
+        background: -webkit-linear-gradient(#0d6efd, #0099ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    
+    .online-indicator {
+        width: 14px;
+        height: 14px;
+        background-color: #20c997;
+        border: 2px solid white;
+        border-radius: 50%;
+        transform: translate(25%, 25%);
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(32, 201, 151, 0.7); }
+        70% { box-shadow: 0 0 0 6px rgba(32, 201, 151, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(32, 201, 151, 0); }
+    }
+
+    .btn-close-custom {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-close-custom:hover {
+        background: rgba(255,255,255,0.25);
+        transform: rotate(90deg);
+    }
+
+    /* Chat Body */
+    .chat-body {
+        background-color: transparent;
+        scroll-behavior: smooth;
+    }
+    
+    /* Scrollbar minimalis */
+    .chat-body::-webkit-scrollbar { width: 6px; }
+    .chat-body::-webkit-scrollbar-track { background: transparent; }
+    .chat-body::-webkit-scrollbar-thumb { 
+        background: rgba(13, 110, 253, 0.2); 
+        border-radius: 10px; 
+    }
+    .chat-body::-webkit-scrollbar-thumb:hover { background: rgba(13, 110, 253, 0.4); }
+
+    /* Messages layout */
+    .chat-message {
+        display: flex;
+        gap: 12px;
+        max-width: 85%;
+    }
+    
+    .message-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .message-content {
+        padding: 14px 18px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+
+    /* Bot Message */
+    .bot-message {
+        align-self: flex-start;
+    }
+    .bot-message .message-avatar {
+        background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+    }
+    .bot-message .message-content {
+        background: #ffffff;
+        color: #212529;
+        border-radius: 2px 20px 20px 20px;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+
+    /* User Message */
+    .user-message {
+        align-self: flex-end;
+        flex-direction: row-reverse;
+    }
+    .user-message .message-avatar {
+        background: #6c757d;
+    }
+    .user-message .message-content {
+        background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+        color: #ffffff;
+        border-radius: 20px 2px 20px 20px;
+    }
+
+    /* Input Footer */
+    .chat-footer {
+        border-radius: 0 0 24px 24px !important;
+        background: rgba(255,255,255,0.7) !important;
+        backdrop-filter: blur(10px);
+    }
+    
+    .custom-input {
+        border-radius: 30px !important;
+        padding: 16px 60px 16px 24px;
+        border: 2px solid transparent;
+        background-color: #ffffff;
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+    .custom-input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        background-color: #ffffff;
+    }
+
+    .btn-send {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd 0%, #0099ff 100%);
+        color: white;
+        border: none;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .btn-send:hover {
+        transform: translateY(-50%) scale(1.1) !important;
+        color: white;
+        box-shadow: 0 8px 15px rgba(13, 110, 253, 0.3) !important;
+    }
+    #btn-send {
+        transform: translateY(-50%) !important;
+    }
+
+    /* Animations */
+    .slide-in {
+        animation: slideInUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    
+    @keyframes slideInUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .typing-indicator {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+    }
+    .typing-indicator span {
+        width: 6px;
+        height: 6px;
+        background-color: #0d6efd;
+        border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+        40% { transform: scale(1); opacity: 1; }
+    }
+    
+    /* Result Card within chat */
+    .result-widget {
+        border-left: 4px solid #0d6efd;
+        background-color: #f8faff;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .result-widget .widget-header {
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const btnSend = document.getElementById('btn-send');
+        const btnReset = document.getElementById('btn-reset');
+        const btnClose = document.getElementById('btn-close');
+
+        // Clear session on load to start fresh
+        fetch("{{ url_for('clear_session') }}", { method: 'POST' });
+
+        btnReset.addEventListener('click', function() {
+            fetch("{{ url_for('clear_session') }}", { method: 'POST' })
+            .then(() => {
+                chatMessages.innerHTML = '';
+                appendBotMessage('<p class="mb-0">Sesi telah direset. Silakan ceritakan keluhan baru Anda dari awal.</p>');
+            });
+        });
+        
+        btnClose.addEventListener('click', function() {
+            fetch("{{ url_for('clear_session') }}", { method: 'POST' });
+        });
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function appendUserMessage(text) {
+            const msgHtml = `
+            <div class="chat-message user-message slide-in">
+                <div class="message-avatar shadow-sm">
+                    <i class="bi bi-person-fill text-white"></i>
+                </div>
+                <div class="message-content shadow-sm">
+                    <p class="mb-0">${text}</p>
+                </div>
+            </div>`;
+            chatMessages.insertAdjacentHTML('beforeend', msgHtml);
+            scrollToBottom();
+        }
+
+        function appendBotLoading() {
+            const id = 'loading-' + Date.now();
+            const msgHtml = `
+            <div id="${id}" class="chat-message bot-message slide-in">
+                <div class="message-avatar shadow-sm">
+                    <i class="bi bi-robot text-white"></i>
+                </div>
+                <div class="message-content shadow-sm d-flex align-items-center">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            </div>`;
+            chatMessages.insertAdjacentHTML('beforeend', msgHtml);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeElement(id) {
+            const el = document.getElementById(id);
+            if(el) el.remove();
+        }
+
+        function appendBotMessage(contentHtml) {
+            const msgHtml = `
+            <div class="chat-message bot-message slide-in" style="max-width: 95%;">
+                <div class="message-avatar shadow-sm">
+                    <i class="bi bi-robot text-white"></i>
+                </div>
+                <div class="message-content shadow-sm w-100">
+                    ${contentHtml}
+                </div>
+            </div>`;
+            chatMessages.insertAdjacentHTML('beforeend', msgHtml);
+            scrollToBottom();
+        }
+
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if(!text) return;
+
+            appendUserMessage(text);
+            chatInput.value = '';
+            btnSend.disabled = true;
+
+            const loadingId = appendBotLoading();
+
+            fetch("{{ url_for('forward') }}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ gejala_text: text })
+            })
+            .then(response => response.json())
+            .then(data => {
+                removeElement(loadingId);
+                btnSend.disabled = false;
+                setTimeout(() => chatInput.focus(), 100);
+
+                if(data.status === 'success') {
+                    let hasilHtml = '<p class="mb-3 text-dark fw-medium">Berdasarkan analisa sistem, berikut kemungkinan masalah pada perangkat Anda:</p>';
+                    
+                    data.hasil_diagnosa.forEach((item, index) => {
+                        let badgeClass = item.persentase_match === 100 ? 'bg-success' : (item.persentase_match >= 50 ? 'bg-primary' : 'bg-secondary');
+                        let borderClass = item.persentase_match === 100 ? 'border-success' : (item.persentase_match >= 50 ? 'border-primary' : 'border-secondary');
+                        
+                        let gejalaList = item.gejala_cocok.map(g => '<li class="small mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>' + g + '</li>').join('');
+
+                        hasilHtml += `
+                        <div class="result-widget border-start border-4 ${borderClass} mb-3 shadow-sm">
+                            <div class="widget-header p-3 d-flex justify-content-between align-items-center border-bottom">
+                                <h6 class="fw-bold mb-0 text-dark"><span class="badge bg-dark rounded-pill me-2 px-2 py-1">${item.kode}</span> ${item.nama}</h6>
+                                <span class="badge ${badgeClass} rounded-pill px-3 py-2 shadow-sm">${item.persentase_match}% Cocok</span>
+                            </div>
+                            <div class="p-3 bg-white">
+                                <div class="mb-3">
+                                    <span class="text-muted small fw-bold text-uppercase letter-spacing-wide">Penyebab Utama</span>
+                                    <p class="small text-dark mb-0 mt-1 bg-light p-2 rounded-2">${item.penyebab}</p>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="text-muted small fw-bold text-uppercase letter-spacing-wide">Gejala Cocok</span>
+                                    <ul class="list-unstyled mb-0 mt-1 p-2">
+                                        ${gejalaList}
+                                    </ul>
+                                </div>
+                                <button class="btn btn-sm btn-outline-primary w-100 rounded-pill fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#solusi-${item.kode}-${index}">
+                                    <i class="bi bi-tools me-2"></i>Lihat Prosedur Perbaikan
+                                </button>
+                                <div class="collapse mt-3" id="solusi-${item.kode}-${index}">
+                                    <div class="p-3 bg-dark text-light rounded-3 small" style="white-space: pre-line; border-left: 3px solid #ffc107;">
+                                        ${item.solusi_detail}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                    });
+
+                    appendBotMessage(hasilHtml);
+                } else {
+                    const errorHtml = `
+                    <div class="text-center py-3">
+                        <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex p-3 mb-2">
+                            <i class="bi bi-exclamation-triangle-fill text-warning fs-3"></i>
+                        </div>
+                        <p class="mb-0 text-dark fw-medium">${data.pesan || "Sistem tidak dapat menganalisa secara spesifik."}</p>
+                        <p class="small text-muted mt-1 mb-0">Coba gunakan kata kunci yang lebih deskriptif seperti 'layar', 'baterai', 'suara', atau 'keyboard'.</p>
+                    </div>`;
+                    appendBotMessage(errorHtml);
+                }
+            })
+            .catch(error => {
+                removeElement(loadingId);
+                btnSend.disabled = false;
+                appendBotMessage(`
+                <div class="d-flex align-items-center gap-2 text-danger">
+                    <i class="bi bi-x-circle-fill fs-5"></i>
+                    <p class="mb-0 fw-medium">Koneksi terputus atau terjadi kesalahan server. Coba beberapa saat lagi.</p>
+                </div>`);
+            });
+        });
+    });
+</script>
+{% endblock %}

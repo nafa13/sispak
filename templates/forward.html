@@ -53,7 +53,7 @@
             </div>
 
             <div class="d-grid gap-3 d-md-flex justify-content-md-end mt-5 pt-4 border-top border-2">
-              <a href="{{ url_for('forward') }}"
+              <a href="{{ url_for('checkbox') }}"
                 class="btn btn-light border-0 text-secondary px-5 py-3 rounded-pill fw-bold shadow-sm">Reset</a>
               <button type="submit" class="btn btn-dark btn-lg px-5 py-3 shadow-lg rounded-pill fw-bold text-uppercase"
                 style="letter-spacing: 1px;">
@@ -160,7 +160,7 @@
           <h4 class="fw-bolder text-dark mb-3">Data Tidak Mencukupi</h4>
           <p class="text-secondary fw-normal mb-4 px-md-5">Himpunan gejala yang Anda pilih tidak memicu aturan apa pun
             dalam sistem algoritma kami. Silakan centang lebih banyak gejala yang sesuai.</p>
-          <a href="{{ url_for('forward') }}" class="btn btn-dark px-5 py-3 rounded-pill fw-bold shadow-sm">Coba Gejala
+          <a href="{{ url_for('checkbox') }}" class="btn btn-dark px-5 py-3 rounded-pill fw-bold shadow-sm">Coba Gejala
             Lain</a>
         </div>
         {% endif %}

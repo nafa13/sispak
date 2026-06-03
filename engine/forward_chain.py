@@ -19,15 +19,22 @@ def forward_chaining(gejala_user: list[str]):
         matched_count = len(gejala_cocok)
         total_syarat = len(syarat_gejala)
         
-        # Jika minimal ada 1 gejala yang cocok (Sesuai logika Anda sebelumnya)
+        # Jika minimal ada 1 gejala yang cocok
         if matched_count > 0:
             # Ambil data detail dari FRAMES
             info_kerusakan = FRAMES.get(kode_k, {})
+            cf_pakar = rule.get("cf_pakar", 0.8)
+            
+            # Hitung persentase kecocokan murni
+            persentase_mentah = matched_count / total_syarat
+            
+            # Certainty Factor: Menggabungkan bobot pakar dengan kelengkapan fakta
+            cf_akhir = persentase_mentah * cf_pakar
             
             hasil_diagnosa.append({
                 'kode': kode_k,
                 'nama': info_kerusakan.get("nama", "Tidak diketahui"),
-                'persentase_match': round((matched_count / total_syarat) * 100, 2),
+                'persentase_match': round(cf_akhir * 100, 2),
                 'jumlah_cocok': matched_count,
                 'total_syarat': total_syarat,
                 'gejala_cocok': [SYMPTOMS[g]["teks"] for g in gejala_cocok],

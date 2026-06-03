@@ -1,30 +1,106 @@
 # 1. DATA GEJALA (SYMPTOMS)
+# Ditambahkan parameter "keywords" untuk membantu proses NLP (TF-IDF)
 SYMPTOMS: dict[str, dict] = {
-    "G01": {"teks": "Laptop tidak menyala saat tombol power ditekan"},
-    "G02": {"teks": "Lampu indikator charger tidak menyala"},
-    "G03": {"teks": "Laptop hanya menyala saat charger terpasang"},
-    "G04": {"teks": "Baterai tidak mengisi (charging) meskipun charger terpasang"},
-    "G05": {"teks": "Baterai cepat habis meskipun baru diisi penuh"},
-    "G06": {"teks": "Terdengar bunyi beep berulang saat startup"},
-    "G07": {"teks": "Layar blank/hitam tetapi lampu power menyala"},
-    "G08": {"teks": "Laptop terasa sangat panas saat digunakan"},
-    "G09": {"teks": "Laptop mati sendiri setelah beberapa menit penggunaan"},
-    "G10": {"teks": "Kipas laptop sangat bising atau ventilasi terasa sangat panas"},
-    "G11": {"teks": "Muncul pesan 'No bootable device' atau gagal boot"},
-    "G12": {"teks": "Laptop sangat lambat dan sering hang/freeze"},
-    "G13": {"teks": "Bisa masuk BIOS tetapi gagal masuk sistem operasi"},
-    "G14": {"teks": "Beberapa tombol keyboard tidak berfungsi"},
-    "G15": {"teks": "Keyboard mengetik sendiri atau menghasilkan input ganda"},
-    "G16": {"teks": "Layar bergaris, berkedip-kedip, atau ada artefak visual"},
-    "G17": {"teks": "Tampilan pada monitor eksternal normal"},
-    "G18": {"teks": "Adaptor atau kabel charger longgar, terkelupas, atau tidak stabil"},
-    "G19": {"teks": "LED power berkedip tetapi laptop tidak start normal"},
-    "G20": {"teks": "Laptop hidup sebentar (1-3 detik) lalu mati lagi"},
-    "G21": {"teks": "Tidak ada tampilan di layar dan tidak ada bunyi beep"},
-    "G22": {"teks": "Touchpad tidak merespons atau pointer meloncat-loncat"},
-    "G23": {"teks": "WiFi sering putus atau tidak mendeteksi jaringan apapun"},
-    "G24": {"teks": "Suara speaker pecah, terdistorsi, atau tidak keluar suara sama sekali"},
-    "G25": {"teks": "Port USB tidak mendeteksi perangkat yang dihubungkan"}
+    "G01": {
+        "teks": "Laptop tidak menyala saat tombol power ditekan",
+        "keywords": ["mati total", "tidak mau hidup", "pencet power diam", "gak nyala", "koid"]
+    },
+    "G02": {
+        "teks": "Lampu indikator charger tidak menyala",
+        "keywords": ["indikator mati", "lampu casan mati", "tidak ada lampu", "lampu charger mati"]
+    },
+    "G03": {
+        "teks": "Laptop hanya menyala saat charger terpasang",
+        "keywords": ["harus dicolok", "cabut mati", "nyala kalau dicas", "harus sambil cas"]
+    },
+    "G04": {
+        "teks": "Baterai tidak mengisi (charging) meskipun charger terpasang",
+        "keywords": ["plugged in not charging", "tidak ngisi", "persentase mentok", "baterai silang", "baterai rusak"]
+    },
+    "G05": {
+        "teks": "Baterai cepat habis meskipun baru diisi penuh",
+        "keywords": ["bocor", "drop", "cepat habis", "boros", "baterai ngedrop"]
+    },
+    "G06": {
+        "teks": "Terdengar bunyi beep berulang saat startup",
+        "keywords": ["bunyi tit", "bunyi beep", "suara aneh pas nyala", "bunyi terus"]
+    },
+    "G07": {
+        "teks": "Layar blank/hitam tetapi lampu power menyala",
+        "keywords": ["layar mati", "blank hitam", "gelap", "tidak nampil", "cuma lampu nyala"]
+    },
+    "G08": {
+        "teks": "Laptop terasa sangat panas saat digunakan",
+        "keywords": ["panas banget", "overheat", "suhu tinggi", "mendidih"]
+    },
+    "G09": {
+        "teks": "Laptop mati sendiri setelah beberapa menit penggunaan",
+        "keywords": ["mati tiba-tiba", "mati sendiri", "restart sendiri", "mendadak mati"]
+    },
+    "G10": {
+        "teks": "Kipas laptop sangat bising atau ventilasi terasa sangat panas",
+        "keywords": ["kipas berisik", "kipas ngebut", "suara kipas kencang", "bising", "berdengung"]
+    },
+    "G11": {
+        "teks": "Muncul pesan 'No bootable device' atau gagal boot",
+        "keywords": ["no bootable", "gagal masuk windows", "layar hitam tulisan putih", "tidak bisa booting"]
+    },
+    "G12": {
+        "teks": "Laptop sangat lambat dan sering hang/freeze",
+        "keywords": ["lemot", "lag", "hang", "freeze", "macet", "lambat banget", "patah-patah"]
+    },
+    "G13": {
+        "teks": "Bisa masuk BIOS tetapi gagal masuk sistem operasi",
+        "keywords": ["stuck di logo", "cuma masuk bios", "gagal loading windows", "mentok logo"]
+    },
+    "G14": {
+        "teks": "Beberapa tombol keyboard tidak berfungsi",
+        "keywords": ["keyboard mati sebagian", "tombol tidak bisa ditekan", "huruf tidak keluar", "tuts mati"]
+    },
+    "G15": {
+        "teks": "Keyboard mengetik sendiri atau menghasilkan input ganda",
+        "keywords": ["ngetik sendiri", "mencet sendiri", "ghost typing", "tombol nyangkut", "dobel"]
+    },
+    "G16": {
+        "teks": "Layar bergaris, berkedip-kedip, atau ada artefak visual",
+        "keywords": ["layar bergaris", "kedap kedip", "flicker", "layar goyang", "garis warna"]
+    },
+    "G17": {
+        "teks": "Tampilan pada monitor eksternal normal",
+        "keywords": ["colok proyektor normal", "monitor luar aman", "hdmi normal", "layar eksternal bagus"]
+    },
+    "G18": {
+        "teks": "Adaptor atau kabel charger longgar, terkelupas, atau tidak stabil",
+        "keywords": ["kabel putus", "charger longgar", "kabel terkelupas", "casan rusak", "kabel goyang"]
+    },
+    "G19": {
+        "teks": "LED power berkedip tetapi laptop tidak start normal",
+        "keywords": ["lampu kedip", "lampu power kedip", "tidak mau masuk windows", "kedip-kedip"]
+    },
+    "G20": {
+        "teks": "Laptop hidup sebentar (1-3 detik) lalu mati lagi",
+        "keywords": ["nyala terus mati", "hidup sebentar mati lagi", "mati hidup", "nyala sebentar doang"]
+    },
+    "G21": {
+        "teks": "Tidak ada tampilan di layar dan tidak ada bunyi beep",
+        "keywords": ["mati total tanpa suara", "layar mati mesin mati", "sunyi mati"]
+    },
+    "G22": {
+        "teks": "Touchpad tidak merespons atau pointer meloncat-loncat",
+        "keywords": ["kursor lari", "touchpad error", "mouse pad mati", "kursor macet", "tidak bisa digerakkan"]
+    },
+    "G23": {
+        "teks": "WiFi sering putus atau tidak mendeteksi jaringan apapun",
+        "keywords": ["wifi silang", "tidak ada sinyal wifi", "sering dc", "wifi hilang", "tidak bisa internet"]
+    },
+    "G24": {
+        "teks": "Suara speaker pecah, terdistorsi, atau tidak keluar suara sama sekali",
+        "keywords": ["suara sember", "speaker kresek", "tidak ada suara", "audio mati", "suara cempreng"]
+    },
+    "G25": {
+        "teks": "Port USB tidak mendeteksi perangkat yang dihubungkan",
+        "keywords": ["flashdisk tidak terbaca", "usb mati", "port tidak fungsi", "tidak detek mouse"]
+    }
 }
 
 # 2. DATA KERUSAKAN & SOLUSI DETAIL (FRAMES)
@@ -126,16 +202,16 @@ FRAMES: dict[str, dict] = {
 
 # 3. ATURAN (RULES)
 RULES: list[dict] = [
-    {"rule_id": "R1", "premis": ["G01", "G02", "G18"], "konklusi": "K01"},
-    {"rule_id": "R2", "premis": ["G03", "G04", "G05"], "konklusi": "K02"},
-    {"rule_id": "R3", "premis": ["G06", "G07"], "konklusi": "K03"},
-    {"rule_id": "R4", "premis": ["G08", "G09", "G10"], "konklusi": "K04"},
-    {"rule_id": "R5", "premis": ["G07", "G16", "G17"], "konklusi": "K05"},
-    {"rule_id": "R6", "premis": ["G11", "G12", "G13"], "konklusi": "K06"},
-    {"rule_id": "R7", "premis": ["G14", "G15"], "konklusi": "K07"},
-    {"rule_id": "R8", "premis": ["G19", "G20", "G21"], "konklusi": "K08"},
-    {"rule_id": "R9", "premis": ["G22"], "konklusi": "K09"},
-    {"rule_id": "R10", "premis": ["G23"], "konklusi": "K10"},
-    {"rule_id": "R11", "premis": ["G24"], "konklusi": "K08"},
-    {"rule_id": "R12", "premis": ["G25"], "konklusi": "K08"}
+    {"rule_id": "R1", "premis": ["G01", "G02", "G18"], "konklusi": "K01", "cf_pakar": 0.85},
+    {"rule_id": "R2", "premis": ["G03", "G04", "G05"], "konklusi": "K02", "cf_pakar": 0.90},
+    {"rule_id": "R3", "premis": ["G06", "G07"], "konklusi": "K03", "cf_pakar": 0.80},
+    {"rule_id": "R4", "premis": ["G08", "G09", "G10"], "konklusi": "K04", "cf_pakar": 0.88},
+    {"rule_id": "R5", "premis": ["G07", "G16", "G17"], "konklusi": "K05", "cf_pakar": 0.92},
+    {"rule_id": "R6", "premis": ["G11", "G12", "G13"], "konklusi": "K06", "cf_pakar": 0.85},
+    {"rule_id": "R7", "premis": ["G14", "G15"], "konklusi": "K07", "cf_pakar": 0.95},
+    {"rule_id": "R8", "premis": ["G19", "G20", "G21"], "konklusi": "K08", "cf_pakar": 0.75},
+    {"rule_id": "R9", "premis": ["G22"], "konklusi": "K09", "cf_pakar": 0.80},
+    {"rule_id": "R10", "premis": ["G23"], "konklusi": "K10", "cf_pakar": 0.90},
+    {"rule_id": "R11", "premis": ["G24"], "konklusi": "K08", "cf_pakar": 0.70},
+    {"rule_id": "R12", "premis": ["G25"], "konklusi": "K08", "cf_pakar": 0.70}
 ]
