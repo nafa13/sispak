@@ -9,10 +9,41 @@ from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFacto
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
+import os
+import google.generativeai as genai
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
 app = Flask(__name__)
-app.secret_key = 'pakar_sispak_secret'
+app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'pakar_sispak_secret')
+
+# Konfigurasi Gemini API
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+if GEMINI_API_KEY and GEMINI_API_KEY != "YOUR_GEMINI_API_KEY":
+    genai.configure(api_key=GEMINI_API_KEY)
+
+def normalisasi_teks_dengan_api(teks_user):
+    # Jika API key belum diubah, kembalikan teks aslinya saja agar sistem tetap jalan tanpa error
+    if GEMINI_API_KEY == "YOUR_GEMINI_API_KEY":
+        return teks_user
+        
+    try:
+        model = genai.GenerativeModel('gemini-1.5-flash')
+        prompt = f"Anda adalah asisten IT ahli. Ubah kalimat abstrak atau bahasa gaul berikut menjadi deskripsi kerusakan laptop yang teknis dan baku. Cukup balas dengan terjemahan teknisnya saja tanpa tambahan kalimat lain. Jika kalimat sama sekali tidak berhubungan dengan komputer, laptop, atau masalah IT, balas dengan 'TIDAK RELEVAN'.\n\nTeks user: '{teks_user}'"
+        response = model.generate_content(prompt)
+        teks_hasil = response.text.strip()
+        
+        # Jika AI merasa ini tidak relevan, kembalikan teks aslinya
+        if "TIDAK RELEVAN" in teks_hasil.upper():
+            return teks_user
+            
+        print(f"[LLM Normalizer] Input: '{teks_user}' -> Output: '{teks_hasil}'")
+        return teks_hasil
+    except Exception as e:
+        print(f"[LLM Error] {e}")
+        return teks_user  # Fallback ke teks asli jika API gagal
 
 
 def validate_input(input_string, pattern):
@@ -87,8 +118,11 @@ tfidf_matrix_gejala = vectorizer.fit_transform(dokumen_gejala)
 
 # 3. FUNGSI INFORMATION RETRIEVAL
 def ekstrak_gejala_dengan_ir(teks_user, threshold=0.15):
-    # Preprocessing teks dari input user
-    teks_user_bersih = preprocess_text(teks_user)
+    # 1. Normalisasi teks user menggunakan LLM (Gemini)
+    teks_diterjemahkan = normalisasi_teks_dengan_api(teks_user)
+    
+    # 2. Preprocessing teks hasil terjemahan API
+    teks_user_bersih = preprocess_text(teks_diterjemahkan)
     
     # Jika user hanya ngetik kata yang hilang setelah stopword
     if not teks_user_bersih.strip():

@@ -3,7 +3,7 @@
 SYMPTOMS: dict[str, dict] = {
     "G01": {
         "teks": "Laptop tidak menyala saat tombol power ditekan",
-        "keywords": ["mati total", "tidak mau hidup", "pencet power diam", "gak nyala", "koid"]
+        "keywords": ["mati total", "tidak mau hidup", "pencet power diam", "gak nyala", "koid", "tewas", "wafat", "modar", "game over"]
     },
     "G02": {
         "teks": "Lampu indikator charger tidak menyala",
@@ -19,7 +19,7 @@ SYMPTOMS: dict[str, dict] = {
     },
     "G05": {
         "teks": "Baterai cepat habis meskipun baru diisi penuh",
-        "keywords": ["bocor", "drop", "cepat habis", "boros", "baterai ngedrop"]
+        "keywords": ["bocor", "drop", "cepat habis", "boros", "baterai ngedrop", "lowbat", "batre jebol", "sebentar banget"]
     },
     "G06": {
         "teks": "Terdengar bunyi beep berulang saat startup",
@@ -31,7 +31,7 @@ SYMPTOMS: dict[str, dict] = {
     },
     "G08": {
         "teks": "Laptop terasa sangat panas saat digunakan",
-        "keywords": ["panas banget", "overheat", "suhu tinggi", "mendidih"]
+        "keywords": ["panas banget", "overheat", "suhu tinggi", "mendidih", "bisa buat masak telor", "setrika", "melepuh"]
     },
     "G09": {
         "teks": "Laptop mati sendiri setelah beberapa menit penggunaan",
@@ -39,7 +39,7 @@ SYMPTOMS: dict[str, dict] = {
     },
     "G10": {
         "teks": "Kipas laptop sangat bising atau ventilasi terasa sangat panas",
-        "keywords": ["kipas berisik", "kipas ngebut", "suara kipas kencang", "bising", "berdengung"]
+        "keywords": ["kipas berisik", "kipas ngebut", "suara kipas kencang", "bising", "berdengung", "kaya mesin jet", "helikopter"]
     },
     "G11": {
         "teks": "Muncul pesan 'No bootable device' atau gagal boot",
@@ -47,7 +47,7 @@ SYMPTOMS: dict[str, dict] = {
     },
     "G12": {
         "teks": "Laptop sangat lambat dan sering hang/freeze",
-        "keywords": ["lemot", "lag", "hang", "freeze", "macet", "lambat banget", "patah-patah"]
+        "keywords": ["lemot", "lag", "hang", "freeze", "macet", "lambat banget", "patah-patah", "kentang", "ngelag", "fps drop", "gak bisa main cs", "gak bisa main game", "lelet", "ngeden", "berat banget", "ampas", "crash", "force close", "aplikasi nutup sendiri", "keluar sendiri", "not responding"]
     },
     "G13": {
         "teks": "Bisa masuk BIOS tetapi gagal masuk sistem operasi",
@@ -62,8 +62,8 @@ SYMPTOMS: dict[str, dict] = {
         "keywords": ["ngetik sendiri", "mencet sendiri", "ghost typing", "tombol nyangkut", "dobel"]
     },
     "G16": {
-        "teks": "Layar bergaris, berkedip-kedip, atau ada artefak visual",
-        "keywords": ["layar bergaris", "kedap kedip", "flicker", "layar goyang", "garis warna"]
+        "teks": "Layar bergaris, berkedip, buram, redup, atau ada artefak visual",
+        "keywords": ["layar bergaris", "kedap kedip", "flicker", "layar goyang", "garis warna", "layar disko", "semut", "kecerahan redup", "gambar buram", "layar gelap", "ngeblur", "warna pudar", "tidak terang"]
     },
     "G17": {
         "teks": "Tampilan pada monitor eksternal normal",
@@ -197,6 +197,24 @@ FRAMES: dict[str, dict] = {
             "2. Re-seat (lepas pasang) modul WiFi card pada slotnya.\n"
             "3. Pastikan antena WiFi terpasang dengan benar pada modul."
         )
+    },
+    "K11": {
+        "nama": "Speaker/Audio Bermasalah",
+        "penyebab": "Membran speaker robek, kabel fleksibel putus, atau driver audio bermasalah",
+        "solusi_detail": (
+            "1. Coba update atau reinstall driver audio dari website resmi.\n"
+            "2. Gunakan earphone/headset, jika suara normal maka speaker internal rusak.\n"
+            "3. Bawa ke teknisi untuk mengganti modul speaker internal."
+        )
+    },
+    "K12": {
+        "nama": "Sistem Operasi / Software Bermasalah",
+        "penyebab": "Windows corrupt, registry error, menumpuknya file cache, atau terserang virus/malware",
+        "solusi_detail": (
+            "1. Lakukan scanning virus menggunakan Windows Defender atau antivirus lainnya.\n"
+            "2. Hapus aplikasi yang berjalan di background atau gunakan Task Manager.\n"
+            "3. Lakukan System Restore atau reset Windows (Install Ulang) sebagai langkah terakhir."
+        )
     }
 }
 
@@ -212,6 +230,7 @@ RULES: list[dict] = [
     {"rule_id": "R8", "premis": ["G19", "G20", "G21"], "konklusi": "K08", "cf_pakar": 0.75},
     {"rule_id": "R9", "premis": ["G22"], "konklusi": "K09", "cf_pakar": 0.80},
     {"rule_id": "R10", "premis": ["G23"], "konklusi": "K10", "cf_pakar": 0.90},
-    {"rule_id": "R11", "premis": ["G24"], "konklusi": "K08", "cf_pakar": 0.70},
-    {"rule_id": "R12", "premis": ["G25"], "konklusi": "K08", "cf_pakar": 0.70}
+    {"rule_id": "R11", "premis": ["G24"], "konklusi": "K11", "cf_pakar": 0.85},
+    {"rule_id": "R12", "premis": ["G25"], "konklusi": "K08", "cf_pakar": 0.70},
+    {"rule_id": "R13", "premis": ["G11", "G12", "G13"], "konklusi": "K12", "cf_pakar": 0.90}
 ]
